@@ -1,0 +1,233 @@
+/* ตัวแปรสีและฟอนต์ โทนทางการเหมาะกับงานด้านกฎหมาย */
+:root {
+  color-scheme: light;
+  --color-navy: #162b49;
+  --color-navy-hover: #1f3c66;
+  --color-navy-active: #0f1e33;
+  --color-gold: #b08a3e;
+  --color-gold-soft: #f5efe1;
+  --color-bg: #f6f7f9;
+  --color-surface: #ffffff;
+  --color-border: #e1e5ec;
+  --color-text: #1c2633;
+  --color-text-muted: #5a6678;
+  --font-family: "Leelawadee UI", "Noto Sans Thai", "Sarabun", "Tahoma", "Segoe UI", sans-serif;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  width: 360px;
+  margin: 0;
+  background-color: var(--color-bg);
+  color: var(--color-text);
+  font-family: var(--font-family);
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.app {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 20px;
+  border-top: 4px solid var(--color-gold);
+}
+
+/* ส่วนหัว */
+.header {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.brand-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 42px;
+  height: 42px;
+  flex-shrink: 0;
+  border-radius: 10px;
+  background-color: var(--color-navy);
+  color: #f3d79b;
+}
+
+.brand-text {
+  min-width: 0;
+}
+
+.app-title {
+  margin: 0;
+  color: var(--color-navy);
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 1.25;
+  letter-spacing: -0.2px;
+}
+
+.app-subtitle {
+  margin: 2px 0 0;
+  color: var(--color-gold);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.app-description {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+/* ปุ่มสแกน */
+.actions {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.btn-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 44px;
+  padding: 10px 16px;
+  border: none;
+  border-radius: 8px;
+  background-color: var(--color-navy);
+  color: #ffffff;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 150ms ease, transform 100ms ease;
+}
+
+.btn-primary:hover {
+  background-color: var(--color-navy-hover);
+}
+
+.btn-primary:active {
+  background-color: var(--color-navy-active);
+  transform: translateY(1px);
+}
+
+.btn-primary:focus-visible {
+  outline: 2px solid var(--color-gold);
+  outline-offset: 2px;
+}
+
+.status-message {
+  margin: 0;
+  padding: 9px 12px;
+  border: 1px solid #e6d7b7;
+  border-radius: 6px;
+  background-color: var(--color-gold-soft);
+  color: #5c4516;
+  font-size: 12.5px;
+  line-height: 1.5;
+}
+
+/* พื้นที่แสดงรายการเอกสาร */
+.results-section {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.results-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.results-title {
+  margin: 0;
+  color: var(--color-navy);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.results-count {
+  padding: 2px 8px;
+  border-radius: 999px;
+  background-color: #e9edf3;
+  color: var(--color-text-muted);
+  font-size: 11.5px;
+  font-weight: 600;
+}
+
+.document-list {
+  min-height: 116px;
+  padding: 16px;
+  border: 1px dashed #cbd3df;
+  border-radius: 10px;
+  background-color: var(--color-surface);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 4px;
+}
+
+.empty-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  margin-bottom: 4px;
+  border-radius: 50%;
+  background-color: #f0f2f6;
+  color: var(--color-text-muted);
+}
+
+.empty-title {
+  margin: 0;
+  color: var(--color-text);
+  font-size: 13.5px;
+  font-weight: 600;
+}
+
+.empty-hint {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: 12px;
+}
+
+/* ส่วนท้าย */
+.footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-top: 12px;
+  border-top: 1px solid var(--color-border);
+  font-size: 12px;
+  color: var(--color-text-muted);
+}
+
+.version-badge {
+  font-weight: 600;
+  color: var(--color-navy);
+}
