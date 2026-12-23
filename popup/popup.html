@@ -31,14 +31,24 @@
         </p>
       </header>
 
+      <!-- ข้อมูลเว็บไซต์ปัจจุบัน -->
+      <section class="site-card" aria-label="เว็บไซต์ปัจจุบัน">
+        <div class="site-card-header">
+          <span class="site-label">เว็บไซต์ปัจจุบัน</span>
+          <span id="site-adapter" class="adapter-badge" hidden>ตัวสแกนทั่วไป</span>
+        </div>
+        <p id="site-title" class="site-title">กำลังตรวจสอบแท็บที่เปิดอยู่...</p>
+        <p id="site-url" class="site-url"></p>
+      </section>
+
       <!-- ปุ่มสั่งงานหลัก -->
       <section class="actions" aria-label="คำสั่งหลัก">
         <button id="scan-button" class="btn-primary" type="button">
-          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <svg class="btn-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <circle cx="11" cy="11" r="7" />
             <path d="M20 20l-3.5-3.5" />
           </svg>
-          <span>สแกนหาเอกสาร</span>
+          <span id="scan-button-text">สแกนหาเอกสาร</span>
         </button>
         <p id="status-message" class="status-message" role="status" aria-live="polite" hidden></p>
       </section>
@@ -61,15 +71,15 @@
               </svg>
             </div>
             <p class="empty-title">ยังไม่ได้สแกนเอกสาร</p>
-            <p class="empty-hint">รายการเอกสารกฎหมายที่พบจะแสดงในพื้นที่นี้</p>
+            <p class="empty-hint">กดปุ่ม "สแกนหาเอกสาร" เพื่อค้นหาลิงก์ PDF ในหน้านี้</p>
           </div>
         </div>
       </section>
 
       <!-- ส่วนท้ายแสดงหมายเลขเวอร์ชัน -->
       <footer class="footer">
-        <span class="footer-note">โครงสร้างพื้นฐานสำหรับขั้นตอนที่ 1</span>
-        <span class="version-badge">เวอร์ชัน <span id="app-version">0.1.0</span></span>
+        <span class="footer-note">ขั้นตอนที่ 2: สแกนหาลิงก์ PDF</span>
+        <span class="version-badge">เวอร์ชัน <span id="app-version">0.2.0</span></span>
       </footer>
     </main>
   </body>

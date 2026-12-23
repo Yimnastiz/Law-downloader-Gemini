@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="th">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>หน้าทดสอบระบบสแกน PDF - Law Downloader</title>
+    <style>
+      body {
+        max-width: 780px;
+        margin: 32px auto;
+        padding: 0 20px 40px;
+        font-family: "Leelawadee UI", "Noto Sans Thai", "Tahoma", "Segoe UI", sans-serif;
+        line-height: 1.65;
+        color: #1c2633;
+        background-color: #f6f7f9;
+      }
+
+      .card {
+        background: #ffffff;
+        border: 1px solid #e1e5ec;
+        border-radius: 10px;
+        padding: 20px 24px;
+        margin-bottom: 18px;
+      }
+
+      h1 {
+        margin-top: 0;
+        color: #162b49;
+      }
+
+      h2 {
+        margin-top: 0;
+        font-size: 18px;
+        color: #162b49;
+      }
+
+      .expected {
+        background: #edf8f2;
+        border: 1px solid #b7dec8;
+        color: #1f5c3a;
+        padding: 12px 16px;
+        border-radius: 8px;
+        margin-bottom: 18px;
+      }
+
+      ul {
+        margin: 8px 0 0;
+        padding-left: 22px;
+      }
+
+      li {
+        margin-bottom: 6px;
+      }
+
+      a {
+        color: #1f4d8c;
+      }
+
+      code {
+        background: #eef1f5;
+        padding: 1px 6px;
+        border-radius: 4px;
+        font-size: 0.92em;
+      }
+    </style>
+  </head>
+  <body>
+    <header class="card">
+      <h1>หน้าทดสอบระบบสแกนเอกสาร PDF (Law Downloader v0.2.0)</h1>
+      <p>
+        หน้านี้ใช้สำหรับทดสอบความถูกต้องของส่วนขยาย <strong>Law Downloader Gemini</strong>
+        แยกจากไฟล์โปรแกรมหลัก โดยลิงก์ตัวอย่างแบบ Relative ไม่จำเป็นต้องมีไฟล์ PDF จริงอยู่ในเครื่อง
+        เพราะในขั้นตอนที่ 2 ระบบจะตรวจสอบและรวบรวมเฉพาะ URL เท่านั้น
+      </p>
+      <div class="expected">
+        <strong>ผลลัพธ์ที่คาดหวังเมื่อกด "สแกนหาเอกสาร":</strong>
+        ควรพบไฟล์ PDF ทั้งหมด <strong>6 รายการ</strong> (ไม่นับลิงก์ซ้ำ 3 รายการ และไม่นับลิงก์ที่ไม่ใช่ PDF)
+      </div>
+    </header>
+
+    <section class="card">
+      <h2>1. ลิงก์ PDF แบบ URL เต็ม (รวมคนละ Subdomain) — 2 รายการ</h2>
+      <ul>
+        <li>
+          <a href="https://ratchakitcha.soc.go.th/documents/141457.pdf">
+            ตัวอย่างเอกสารราชกิจจานุเบกษา (Full URL)
+          </a>
+        </li>
+        <li>
+          <a href="https://judgement-api.admincourt.go.th/v1/media/uploads/CaseFile/view/01011-650110-1f-691208-0000857006.pdf">
+            ตัวอย่างคำพิพากษาศาลปกครอง (Subdomain URL)
+          </a>
+        </li>
+      </ul>
+    </section>
+
+    <section class="card">
+      <h2>2. ลิงก์ PDF แบบ Relative URL — 4 รายการ</h2>
+      <ul>
+        <li>
+          <a href="docs/sample-law-1.pdf">ประกาศตัวอย่างที่ 1 (Relative path)</a>
+        </li>
+        <li>
+          <a href="./files/sample-law-2.pdf">คำสั่งตัวอย่างที่ 2 (./ path)</a>
+        </li>
+        <li>
+          <a href="/pdf/sample-law-3.pdf">ระเบียบตัวอย่างที่ 3 (Root-relative path)</a>
+        </li>
+        <li>
+          <a href="docs/with-query.pdf?version=2#page=3">เอกสารที่มี query string และ #page=3</a>
+        </li>
+      </ul>
+    </section>
+
+    <section class="card">
+      <h2>3. ลิงก์ PDF ที่ซ้ำกัน (ระบบต้องคัดออก ไม่เพิ่มจำนวน)</h2>
+      <ul>
+        <li>
+          <a href="https://ratchakitcha.soc.go.th/documents/141457.pdf">
+            ลิงก์ราชกิจจานุเบกษาซ้ำแบบตรงตัว
+          </a>
+        </li>
+        <li>
+          <a href="https://ratchakitcha.soc.go.th/documents/141457.pdf#page=2">
+            ลิงก์ราชกิจจานุเบกษาซ้ำ (มี #page=2 ต่อท้าย)
+          </a>
+        </li>
+        <li>
+          <a href="./docs/sample-law-1.pdf">
+            ลิงก์ Relative ซ้ำกับประกาศตัวอย่างที่ 1
+          </a>
+        </li>
+      </ul>
+    </section>
+
+    <section class="card" id="non-pdf-section">
+      <h2>4. ลิงก์ที่ไม่ใช่ PDF (ระบบต้องไม่นำมาแสดง)</h2>
+      <ul>
+        <li><a href="https://www.admincourt.go.th">เว็บไซต์ศาลปกครอง (หน้าเว็บทั่วไป)</a></li>
+        <li><a href="other-page.html">หน้าเว็บ HTML อื่น</a></li>
+        <li><a href="docs/report.docx">ไฟล์ Word (.docx)</a></li>
+        <li><a href="images/sample.png">ไฟล์รูปภาพ (.png)</a></li>
+        <li><a href="mailto:example@example.com">ลิงก์อีเมล (mailto:)</a></li>
+        <li><a href="javascript:void(0)">ลิงก์ JavaScript</a></li>
+        <li><a href="#non-pdf-section">ลิงก์ข้ามส่วนในหน้าเดียวกัน (#hash)</a></li>
+      </ul>
+    </section>
+  </body>
+</html>
