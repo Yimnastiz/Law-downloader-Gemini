@@ -199,8 +199,19 @@
       ? adapter.scan(context)
       : scanDomForPdfs(adapter.id);
 
+  const contextUtils = globalThis.__LAW_DOWNLOADER_CONTEXT__;
+  const contextKey = contextUtils
+    ? contextUtils.buildContextKey(pageUrlObj.href)
+    : pageUrlObj.href;
+  const resultFingerprint = contextUtils
+    ? contextUtils.buildResultFingerprint(documents)
+    : String(documents.length);
+
   return {
     ok: true,
+    contextKey,
+    resultFingerprint,
+    scannedAt: Date.now(),
     siteName: cleanText(document.title) || pageUrlObj.hostname || "หน้าเว็บปัจจุบัน",
     pageUrl: pageUrlObj.href,
     adapterId: adapter.id,

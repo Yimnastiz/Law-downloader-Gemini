@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="th">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>หน้าทดสอบโครงสร้างคดีศาลปกครอง (จำลอง) - Law Downloader</title>
+    <style>
+      body {
+        max-width: 780px;
+        margin: 28px auto;
+        padding: 0 20px 40px;
+        font-family: "Noto Sans Thai", "Leelawadee UI", system-ui, sans-serif;
+        line-height: 1.6;
+        color: #161f2c;
+        background: #f6f7f9;
+      }
+      .case-card {
+        background: #ffffff;
+        border: 1px solid #e3e7ed;
+        border-radius: 10px;
+        padding: 16px 20px;
+        margin-bottom: 14px;
+      }
+      h1 {
+        margin: 0 0 8px;
+        font-size: 19px;
+        color: #122642;
+      }
+      .note {
+        font-size: 12.5px;
+        color: #586475;
+      }
+      .case-meta {
+        margin-bottom: 8px;
+        font-size: 14px;
+      }
+      a {
+        color: #1d4e89;
+      }
+    </style>
+  </head>
+  <body>
+    <header class="case-card">
+      <h1>หน้าทดสอบโครงสร้างคดีศาลปกครอง (ตัวอย่างตามข้อความที่ผู้ใช้แจ้ง)</h1>
+      <p class="note">
+        หมายเหตุ: หน้านี้จำลองเพื่อทดสอบการจัดกลุ่มคดีและการตั้งชื่อไฟล์จากข้อความหัวข้อคดีจริง
+        ไม่ถือเป็นโครงสร้าง HTML จริงของเว็บไซต์ศาลปกครอง
+      </p>
+    </header>
+
+    <article class="case-card">
+      <div class="case-meta">
+        ศาลปกครองสูงสุด<br />
+        งานคดีปกครอง<br />
+        คดีหมายเลขดำที่ ฟ. 110/2565<br />
+        คดีหมายเลขแดงที่ ฟ. 140/2569
+      </div>
+      <ul>
+        <li>
+          <a href="https://judgement-api.admincourt.go.th/v1/media/uploads/CaseFile/view/01011-650110-1f-691208-0000857006.pdf">
+            เอกสารคำพิพากษา (20.14 MB)
+          </a>
+        </li>
+        <li>
+          <a href="https://judgement-api.admincourt.go.th/v1/media/uploads/CaseFile/view/01011-650110-statement.pdf">
+            เอกสารคำแถลงการณ์ (11.43 MB)
+          </a>
+        </li>
+      </ul>
+    </article>
+
+    <article class="case-card">
+      <div class="case-meta">
+        ศาลปกครองกลาง<br />
+        งานคดีปกครอง<br />
+        คดีหมายเลขดำที่ อ. 25/2566
+      </div>
+      <ul>
+        <li>
+          <a href="https://judgement-api.admincourt.go.th/v1/media/uploads/CaseFile/view/02022-660025-order.pdf">
+            เอกสารคำสั่ง (4.20 MB)
+          </a>
+        </li>
+      </ul>
+    </article>
+  </body>
+</html>

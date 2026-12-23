@@ -24,6 +24,15 @@
       matches(urlObj) {
         return isHostOrSubdomain(urlObj.hostname, "admincourt.go.th");
       },
+      scan(context) {
+        if (
+          global.__LAW_DOWNLOADER_ADMINCOURT__ &&
+          typeof global.__LAW_DOWNLOADER_ADMINCOURT__.scan === "function"
+        ) {
+          return global.__LAW_DOWNLOADER_ADMINCOURT__.scan(context);
+        }
+        return context.scanDomForPdfs();
+      },
       emptyHint:
         "หากไม่พบเอกสารในหน้านี้ เว็บไซต์ศาลปกครองอาจสร้างลิงก์ไฟล์ PDF ด้วย JavaScript/API แบบไดนามิก ซึ่งยังไม่รองรับการดักจับ API ในขั้นตอนนี้"
     },
