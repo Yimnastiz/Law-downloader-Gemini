@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="th">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>หน้าทดสอบ 500 เอกสาร PDF - Law Downloader</title>
+    <style>
+      body {
+        max-width: 820px;
+        margin: 28px auto;
+        padding: 0 20px 40px;
+        font-family: "Leelawadee UI", "Noto Sans Thai", "Tahoma", "Segoe UI", sans-serif;
+        line-height: 1.6;
+        color: #1c2633;
+        background-color: #f6f7f9;
+      }
+
+      .card {
+        background: #ffffff;
+        border: 1px solid #e1e5ec;
+        border-radius: 10px;
+        padding: 18px 22px;
+        margin-bottom: 16px;
+      }
+
+      h1 {
+        margin: 0 0 8px;
+        color: #162b49;
+        font-size: 22px;
+      }
+
+      .summary {
+        background: #edf8f2;
+        border: 1px solid #b7dec8;
+        color: #1f5c3a;
+        padding: 10px 14px;
+        border-radius: 8px;
+        font-size: 14px;
+      }
+
+      ul {
+        margin: 8px 0 0;
+        padding-left: 22px;
+        font-size: 13.5px;
+      }
+
+      li {
+        margin-bottom: 4px;
+      }
+
+      a {
+        color: #1f4d8c;
+      }
+    </style>
+  </head>
+  <body>
+    <header class="card">
+      <h1>หน้าทดสอบรายการเอกสารจำนวนมาก (500 ไฟล์ PDF)</h1>
+      <p>
+        ไฟล์นี้แยกออกจากโค้ดของส่วนขยายอย่างชัดเจน ใช้สำหรับทดสอบการสแกน การเลื่อนดูรายการจำนวนมาก
+        การค้นหา การกรอง และการเลือกเอกสารใน <strong>Law Downloader Gemini v0.3.0</strong>
+      </p>
+      <div class="summary">
+        <strong>ผลลัพธ์ที่คาดหวัง:</strong> พบเอกสาร PDF ที่ไม่ซ้ำกันทั้งหมด <strong>500 รายการ</strong>
+        (ตัดลิงก์ซ้ำ 5 รายการ และไม่นับลิงก์ที่ไม่ใช่ PDF 3 รายการ)
+      </div>
+      <ul>
+        <li>ลองค้นหาคำว่า <code>ภาษี</code> หรือ <code>ที่ดิน</code> เพื่อทดสอบการกรองแบบทันที</li>
+        <li>ลองกด <strong>เลือกทั้งหมดที่ตรงค้นหา</strong> แล้วเปลี่ยนคำค้นหา → รายการที่เลือกไว้เดิมต้องไม่หาย</li>
+        <li>ลองค้นหาคำว่า <code>ไม่มีเอกสารนี้แน่นอน</code> → ต้องแสดงข้อความไม่พบเอกสารที่ตรงกับคำค้นหา</li>
+      </ul>
+    </header>
+
+    <section class="card">
+      <h2>รายการลิงก์ตัวอย่างที่สร้างขึ้นสำหรับทดสอบ</h2>
+      <ul id="mock-list"></ul>
+    </section>
+
+    <script>
+      // สร้างลิงก์ตัวอย่างในหน้าทดสอบเท่านั้น (ไม่เกี่ยวกับโค้ดส่วนขยาย)
+      const list = document.getElementById("mock-list");
+      const prefixes = [
+        "ประกาศกระทรวงการคลัง เรื่อง ภาษี",
+        "พระราชบัญญัติ เรื่อง ที่ดิน",
+        "ระเบียบกรมการปกครอง เรื่อง ทะเบียนราษฎร",
+        "คำสั่งศาลปกครอง เรื่อง สิทธิประโยชน์",
+        "ข้อบังคับมหาวิทยาลัย เรื่อง การศึกษา"
+      ];
+
+      const fragment = document.createDocumentFragment();
+
+      for (let i = 1; i <= 500; i += 1) {
+        const prefix = prefixes[(i - 1) % prefixes.length];
+        const li = document.createElement("li");
+        const a = document.createElement("a");
+        a.href = `https://example.go.th/documents/mock-${String(i).padStart(4, "0")}.pdf`;
+        a.textContent = `${prefix} ฉบับที่ ${i}`;
+        li.appendChild(a);
+        fragment.appendChild(li);
+      }
+
+      // เพิ่มลิงก์ซ้ำ 5 รายการ (ต้องถูกคัดออก)
+      for (let d = 1; d <= 5; d += 1) {
+        const li = document.createElement("li");
+        const a = document.createElement("a");
+        a.href = `https://example.go.th/documents/mock-${String(d).padStart(4, "0")}.pdf#page=2`;
+        a.textContent = `ลิงก์ซ้ำทดสอบ #${d}`;
+        li.appendChild(a);
+        fragment.appendChild(li);
+      }
+
+      // เพิ่มลิงก์ที่ไม่ใช่ PDF 3 รายการ (ต้องไม่ถูกนำมาแสดง)
+      const nonPdfUrls = [
+        { href: "https://example.go.th/about.html", text: "หน้าเว็บทั่วไป (HTML)" },
+        { href: "https://example.go.th/files/form.docx", text: "ไฟล์เอกสาร Word (.docx)" },
+        { href: "mailto:info@example.go.th", text: "ลิงก์อีเมล (mailto:)" }
+      ];
+      nonPdfUrls.forEach((item) => {
+        const li = document.createElement("li");
+        const a = document.createElement("a");
+        a.href = item.href;
+        a.textContent = item.text;
+        li.appendChild(a);
+        fragment.appendChild(li);
+      });
+
+      list.appendChild(fragment);
+    </script>
+  </body>
+</html>

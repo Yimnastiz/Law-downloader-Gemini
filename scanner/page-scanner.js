@@ -88,8 +88,26 @@
     return getFilenameFromUrl(urlObj);
   }
 
+  // จัดโครงสร้างข้อมูลเอกสารให้รองรับการเพิ่มข้อมูลเฉพาะเว็บไซต์ในอนาคต
+  // (ไม่กำหนดหมวดหมู่หรือวันที่ขึ้นมาเอง หากยังไม่ได้ดึงจากเว็บไซต์จริง)
+  function createDocumentRecord({ title, url, source, siteId }) {
+    return {
+      id: url,
+      title,
+      url,
+      fileType: "PDF",
+      source,
+      siteId: siteId || "default",
+      category: null,
+      subCategory: null,
+      publishedDate: null,
+      issue: null,
+      metadata: {}
+    };
+  }
+
   // สแกนพื้นฐานจากโครงสร้าง DOM ของหน้าเว็บไซต์ปัจจุบัน
-  function scanDomForPdfs() {
+  function scanDomForPdfs(siteId) {
     const foundMap = new Map();
 
     function addCandidate(rawUrl, element, source, typeAttr) {
@@ -107,11 +125,15 @@
         return;
       }
 
-      foundMap.set(key, {
-        title: extractTitle(element, urlObj),
-        url: key,
-        source
-      });
+      foundMap.set(
+        key,
+        createDocumentRecord({
+          title: extractTitle(element, urlObj),
+          url: key,
+          source,
+          siteId
+        })
+      );
     }
 
     // 1. ค้นหาจากแท็ก <a> ทั้งหมดที่มี href
@@ -167,14 +189,15 @@
   const context = {
     document,
     url: pageUrlObj,
-    scanDomForPdfs
+    scanDomForPdfs: () => scanDomForPdfs(adapter.id),
+    createDocumentRecord
   };
 
   // ถ้า Site Adapter ในอนาคตกำหนดฟังก์ชัน scan() ของตัวเองไว้ ให้เรียกใช้งานได้ทันที
   const documents =
     typeof adapter.scan === "function"
       ? adapter.scan(context)
-      : scanDomForPdfs();
+      : scanDomForPdfs(adapter.id);
 
   return {
     ok: true,

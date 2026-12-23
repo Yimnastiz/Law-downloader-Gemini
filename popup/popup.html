@@ -27,7 +27,7 @@
           </div>
         </div>
         <p class="app-description">
-          ช่วยค้นหาและดาวน์โหลดไฟล์เอกสารกฎหมายจากเว็บไซต์ต่าง ๆ โดยอัตโนมัติ เพื่อลดเวลาในการกดดาวน์โหลดทีละไฟล์
+          ช่วยค้นหา กรอง และเลือกไฟล์เอกสารกฎหมายจากเว็บไซต์ต่าง ๆ เพื่อลดเวลาในการดาวน์โหลดทีละไฟล์
         </p>
       </header>
 
@@ -53,14 +53,72 @@
         <p id="status-message" class="status-message" role="status" aria-live="polite" hidden></p>
       </section>
 
-      <!-- พื้นที่สำหรับแสดงรายการเอกสารที่ค้นพบ -->
+      <!-- พื้นที่สำหรับแสดง ค้นหา กรอง และเลือกเอกสาร -->
       <section class="results-section" aria-labelledby="results-heading">
         <div class="results-header">
           <h2 id="results-heading" class="results-title">รายการเอกสารที่ค้นพบ</h2>
-          <span id="document-count" class="results-count">0 รายการ</span>
+          <div class="results-counts">
+            <span id="document-count" class="results-count">ทั้งหมด 0 รายการ</span>
+            <span id="selected-count" class="results-count results-count-selected">เลือกแล้ว 0 รายการ</span>
+          </div>
         </div>
 
-        <div id="document-list" class="document-list">
+        <!-- แถบเครื่องมือค้นหา กรอง และเลือกจำนวนมาก (แสดงเมื่อมีเอกสาร) -->
+        <div id="controls-panel" class="controls-panel" hidden>
+          <div class="search-box">
+            <svg class="search-icon" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="11" cy="11" r="7" />
+              <path d="M20 20l-3.5-3.5" />
+            </svg>
+            <input
+              id="search-input"
+              class="search-input"
+              type="search"
+              placeholder="ค้นหาจากชื่อเอกสาร..."
+              aria-label="ค้นหาจากชื่อเอกสาร"
+              autocomplete="off"
+            />
+          </div>
+
+          <div class="filter-row">
+            <div class="view-tabs" role="tablist" aria-label="ตัวกรองรายการ">
+              <button
+                id="tab-all"
+                class="view-tab is-active"
+                type="button"
+                role="tab"
+                aria-selected="true"
+                data-view="all"
+              >
+                ทั้งหมด (0)
+              </button>
+              <button
+                id="tab-selected"
+                class="view-tab"
+                type="button"
+                role="tab"
+                aria-selected="false"
+                data-view="selected"
+              >
+                ที่เลือกแล้ว (0)
+              </button>
+            </div>
+          </div>
+
+          <div class="bulk-actions">
+            <button id="select-visible-button" class="btn-secondary" type="button">
+              เลือกทั้งหมดที่ตรงค้นหา (0)
+            </button>
+            <button id="clear-selection-button" class="btn-secondary btn-secondary-muted" type="button" disabled>
+              ยกเลิกการเลือกทั้งหมด
+            </button>
+          </div>
+
+          <p id="filter-summary" class="filter-summary" hidden></p>
+        </div>
+
+        <!-- รายการเอกสารแบบเลื่อนดูได้ -->
+        <div id="document-list" class="document-list" role="list">
           <div id="empty-state" class="empty-state">
             <div class="empty-icon" aria-hidden="true">
               <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
@@ -74,12 +132,24 @@
             <p class="empty-hint">กดปุ่ม "สแกนหาเอกสาร" เพื่อค้นหาลิงก์ PDF ในหน้านี้</p>
           </div>
         </div>
+
+        <!-- ปุ่มเตรียมดาวน์โหลดเอกสารที่เลือก (ยังไม่ดาวน์โหลดจริงในขั้นตอนที่ 3) -->
+        <div id="download-panel" class="download-panel" hidden>
+          <button id="download-button" class="btn-download" type="button" disabled>
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+              <polyline points="7 10 12 15 17 10" />
+              <line x1="12" y1="15" x2="12" y2="3" />
+            </svg>
+            <span id="download-button-text">ดาวน์โหลดเอกสารที่เลือก (0 ไฟล์)</span>
+          </button>
+        </div>
       </section>
 
       <!-- ส่วนท้ายแสดงหมายเลขเวอร์ชัน -->
       <footer class="footer">
-        <span class="footer-note">ขั้นตอนที่ 2: สแกนหาลิงก์ PDF</span>
-        <span class="version-badge">เวอร์ชัน <span id="app-version">0.2.0</span></span>
+        <span class="footer-note">ขั้นตอนที่ 3: ค้นหา กรอง และเลือกเอกสาร</span>
+        <span class="version-badge">เวอร์ชัน <span id="app-version">0.3.0</span></span>
       </footer>
     </main>
   </body>
