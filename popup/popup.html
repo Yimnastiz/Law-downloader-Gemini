@@ -9,63 +9,85 @@
   </head>
   <body>
     <main class="app">
-      <!-- ส่วนหัวของโปรแกรม -->
-      <header class="header">
+      <!-- ส่วนหัวแบบ Modern Minimal -->
+      <header class="topbar">
         <div class="brand">
-          <div class="brand-icon" aria-hidden="true">
-            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+          <div class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
               <path d="M12 3v18" />
               <path d="M6 7h12" />
-              <path d="M6 7l-3 7h6l-3-7z" />
-              <path d="M18 7l-3 7h6l-3-7z" />
-              <path d="M8 21h8" />
+              <path d="M6 7l-3 6h6l-3-6z" />
+              <path d="M18 7l-3 6h6l-3-6z" />
+              <path d="M8.5 21h7" />
             </svg>
           </div>
-          <div class="brand-text">
-            <h1 class="app-title">Law Downloader</h1>
-            <p class="app-subtitle">ผู้ช่วยดาวน์โหลดเอกสารกฎหมาย</p>
-          </div>
+          <h1 class="app-title">Law Downloader</h1>
         </div>
-        <p class="app-description">
-          ช่วยค้นหา กรอง และเลือกไฟล์เอกสารกฎหมายจากเว็บไซต์ต่าง ๆ เพื่อลดเวลาในการดาวน์โหลดทีละไฟล์
-        </p>
+        <span class="version-pill">v<span id="app-version">0.4.0</span></span>
       </header>
 
-      <!-- ข้อมูลเว็บไซต์ปัจจุบัน -->
-      <section class="site-card" aria-label="เว็บไซต์ปัจจุบัน">
-        <div class="site-card-header">
-          <span class="site-label">เว็บไซต์ปัจจุบัน</span>
-          <span id="site-adapter" class="adapter-badge" hidden>ตัวสแกนทั่วไป</span>
+      <!-- แถบข้อมูลเว็บไซต์ปัจจุบัน + ปุ่มสแกน -->
+      <section class="site-row" aria-label="เว็บไซต์ปัจจุบัน">
+        <div class="site-meta">
+          <div class="site-title-line">
+            <p id="site-title" class="site-title">กำลังตรวจสอบแท็บ...</p>
+            <span id="site-adapter" class="adapter-pill" hidden>ทั่วไป</span>
+          </div>
+          <p id="site-url" class="site-url"></p>
         </div>
-        <p id="site-title" class="site-title">กำลังตรวจสอบแท็บที่เปิดอยู่...</p>
-        <p id="site-url" class="site-url"></p>
-      </section>
-
-      <!-- ปุ่มสั่งงานหลัก -->
-      <section class="actions" aria-label="คำสั่งหลัก">
-        <button id="scan-button" class="btn-primary" type="button">
-          <svg class="btn-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <button id="scan-button" class="btn-scan" type="button">
+          <svg class="btn-icon" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <circle cx="11" cy="11" r="7" />
             <path d="M20 20l-3.5-3.5" />
           </svg>
-          <span id="scan-button-text">สแกนหาเอกสาร</span>
+          <span id="scan-button-text">สแกน</span>
         </button>
-        <p id="status-message" class="status-message" role="status" aria-live="polite" hidden></p>
       </section>
 
-      <!-- พื้นที่สำหรับแสดง ค้นหา กรอง และเลือกเอกสาร -->
-      <section class="results-section" aria-labelledby="results-heading">
-        <div class="results-header">
-          <h2 id="results-heading" class="results-title">รายการเอกสารที่ค้นพบ</h2>
-          <div class="results-counts">
-            <span id="document-count" class="results-count">ทั้งหมด 0 รายการ</span>
-            <span id="selected-count" class="results-count results-count-selected">เลือกแล้ว 0 รายการ</span>
-          </div>
+      <!-- แจ้งเตือนสถานะแบบ Inline -->
+      <p id="status-message" class="status-banner" role="status" aria-live="polite" hidden></p>
+
+      <!-- การ์ดติดตามคิวดาวน์โหลดเบื้องหลัง (แสดงเฉพาะเมื่อมีคิวทำงานหรือเพิ่งเสร็จสิ้น) -->
+      <section id="queue-card" class="queue-card" aria-label="สถานะการดาวน์โหลด" hidden>
+        <div class="queue-header">
+          <span id="queue-title" class="queue-title">กำลังดาวน์โหลด...</span>
+          <span id="queue-progress-text" class="queue-progress-text">0 / 0</span>
         </div>
 
-        <!-- แถบเครื่องมือค้นหา กรอง และเลือกจำนวนมาก (แสดงเมื่อมีเอกสาร) -->
+        <div class="progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="progress-track">
+          <div id="progress-fill" class="progress-fill"></div>
+        </div>
+
+        <div class="queue-stats">
+          <span class="stat-item">รอ <strong id="queue-pending">0</strong></span>
+          <span class="stat-item stat-success">สำเร็จ <strong id="queue-completed">0</strong></span>
+          <span class="stat-item stat-danger">ล้มเหลว <strong id="queue-failed">0</strong></span>
+        </div>
+
+        <p id="queue-current" class="queue-current" hidden></p>
+
+        <details id="queue-failed-details" class="queue-failed-details" hidden>
+          <summary>ดูรายการที่ล้มเหลว (<span id="queue-failed-summary-count">0</span>)</summary>
+          <ul id="queue-failed-list" class="queue-failed-list"></ul>
+        </details>
+
+        <div class="queue-actions">
+          <button id="cancel-queue-button" class="btn-text btn-text-danger" type="button" hidden>
+            ยกเลิกคิว
+          </button>
+          <button id="retry-failed-button" class="btn-text btn-text-primary" type="button" hidden>
+            ลองใหม่ที่ล้มเหลว
+          </button>
+          <button id="clear-queue-button" class="btn-text" type="button" hidden>
+            ปิดสรุป
+          </button>
+        </div>
+      </section>
+
+      <!-- ส่วนค้นหา กรอง และแสดงรายการเอกสาร -->
+      <section class="results-section" aria-label="รายการเอกสารที่ค้นพบ">
         <div id="controls-panel" class="controls-panel" hidden>
-          <div class="search-box">
+          <div class="search-wrap">
             <svg class="search-icon" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <circle cx="11" cy="11" r="7" />
               <path d="M20 20l-3.5-3.5" />
@@ -74,54 +96,43 @@
               id="search-input"
               class="search-input"
               type="search"
-              placeholder="ค้นหาจากชื่อเอกสาร..."
-              aria-label="ค้นหาจากชื่อเอกสาร"
+              placeholder="ค้นหาชื่อเอกสาร..."
+              aria-label="ค้นหาชื่อเอกสาร"
               autocomplete="off"
             />
           </div>
 
-          <div class="filter-row">
-            <div class="view-tabs" role="tablist" aria-label="ตัวกรองรายการ">
-              <button
-                id="tab-all"
-                class="view-tab is-active"
-                type="button"
-                role="tab"
-                aria-selected="true"
-                data-view="all"
-              >
-                ทั้งหมด (0)
+          <div class="toolbar-row">
+            <div class="segmented" role="tablist" aria-label="กรองรายการ">
+              <button id="tab-all" class="seg-btn is-active" type="button" role="tab" aria-selected="true">
+                ทั้งหมด <span id="tab-all-count" class="seg-count">0</span>
               </button>
-              <button
-                id="tab-selected"
-                class="view-tab"
-                type="button"
-                role="tab"
-                aria-selected="false"
-                data-view="selected"
-              >
-                ที่เลือกแล้ว (0)
+              <button id="tab-selected" class="seg-btn" type="button" role="tab" aria-selected="false">
+                ที่เลือก <span id="tab-selected-count" class="seg-count">0</span>
+              </button>
+            </div>
+
+            <div class="bulk-links">
+              <button id="select-visible-button" class="link-btn" type="button">
+                เลือกที่ตรงค้นหา
+              </button>
+              <span class="dot-sep" aria-hidden="true">·</span>
+              <button id="clear-selection-button" class="link-btn link-btn-muted" type="button" disabled>
+                ล้าง
               </button>
             </div>
           </div>
 
-          <div class="bulk-actions">
-            <button id="select-visible-button" class="btn-secondary" type="button">
-              เลือกทั้งหมดที่ตรงค้นหา (0)
-            </button>
-            <button id="clear-selection-button" class="btn-secondary btn-secondary-muted" type="button" disabled>
-              ยกเลิกการเลือกทั้งหมด
-            </button>
+          <div class="list-meta">
+            <span id="filter-summary" class="filter-summary"></span>
+            <span id="selected-summary" class="selected-summary">เลือกแล้ว 0 รายการ</span>
           </div>
-
-          <p id="filter-summary" class="filter-summary" hidden></p>
         </div>
 
-        <!-- รายการเอกสารแบบเลื่อนดูได้ -->
         <div id="document-list" class="document-list" role="list">
-          <div id="empty-state" class="empty-state">
+          <div class="empty-state">
             <div class="empty-icon" aria-hidden="true">
-              <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+              <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
                 <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
                 <path d="M14 2v6h6" />
                 <path d="M8 13h8" />
@@ -129,27 +140,21 @@
               </svg>
             </div>
             <p class="empty-title">ยังไม่ได้สแกนเอกสาร</p>
-            <p class="empty-hint">กดปุ่ม "สแกนหาเอกสาร" เพื่อค้นหาลิงก์ PDF ในหน้านี้</p>
+            <p class="empty-hint">กดปุ่ม “สแกน” เพื่อค้นหาไฟล์ PDF ในหน้านี้</p>
           </div>
-        </div>
-
-        <!-- ปุ่มเตรียมดาวน์โหลดเอกสารที่เลือก (ยังไม่ดาวน์โหลดจริงในขั้นตอนที่ 3) -->
-        <div id="download-panel" class="download-panel" hidden>
-          <button id="download-button" class="btn-download" type="button" disabled>
-            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
-              <polyline points="7 10 12 15 17 10" />
-              <line x1="12" y1="15" x2="12" y2="3" />
-            </svg>
-            <span id="download-button-text">ดาวน์โหลดเอกสารที่เลือก (0 ไฟล์)</span>
-          </button>
         </div>
       </section>
 
-      <!-- ส่วนท้ายแสดงหมายเลขเวอร์ชัน -->
-      <footer class="footer">
-        <span class="footer-note">ขั้นตอนที่ 3: ค้นหา กรอง และเลือกเอกสาร</span>
-        <span class="version-badge">เวอร์ชัน <span id="app-version">0.3.0</span></span>
+      <!-- แถบปุ่มดาวน์โหลดหลักที่ยึดติดด้านล่าง -->
+      <footer id="download-bar" class="download-bar" hidden>
+        <button id="download-button" class="btn-download" type="button" disabled>
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+            <polyline points="7 10 12 15 17 10" />
+            <line x1="12" y1="15" x2="12" y2="3" />
+          </svg>
+          <span id="download-button-text">ดาวน์โหลดที่เลือก (0 ไฟล์)</span>
+        </button>
       </footer>
     </main>
   </body>

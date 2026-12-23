@@ -1,57 +1,100 @@
-// อ้างอิงองค์ประกอบบนหน้าต่างส่วนขยาย
+// อ้างอิงองค์ประกอบ UI ภายใน Popup
+const appVersion = document.getElementById("app-version");
+const siteTitle = document.getElementById("site-title");
+const siteUrl = document.getElementById("site-url");
+const siteAdapter = document.getElementById("site-adapter");
 const scanButton = document.getElementById("scan-button");
 const scanButtonText = document.getElementById("scan-button-text");
 const statusMessage = document.getElementById("status-message");
-const documentCount = document.getElementById("document-count");
-const selectedCount = document.getElementById("selected-count");
+
+// ส่วนติดตามคิวดาวน์โหลดเบื้องหลัง
+const queueCard = document.getElementById("queue-card");
+const queueTitle = document.getElementById("queue-title");
+const queueProgressText = document.getElementById("queue-progress-text");
+const progressTrack = document.getElementById("progress-track");
+const progressFill = document.getElementById("progress-fill");
+const queuePending = document.getElementById("queue-pending");
+const queueCompleted = document.getElementById("queue-completed");
+const queueFailed = document.getElementById("queue-failed");
+const queueCurrent = document.getElementById("queue-current");
+const queueFailedDetails = document.getElementById("queue-failed-details");
+const queueFailedSummaryCount = document.getElementById("queue-failed-summary-count");
+const queueFailedList = document.getElementById("queue-failed-list");
+const cancelQueueButton = document.getElementById("cancel-queue-button");
+const retryFailedButton = document.getElementById("retry-failed-button");
+const clearQueueButton = document.getElementById("clear-queue-button");
+
+// ส่วนค้นหา กรอง และรายการเอกสาร
 const controlsPanel = document.getElementById("controls-panel");
 const searchInput = document.getElementById("search-input");
 const tabAll = document.getElementById("tab-all");
 const tabSelected = document.getElementById("tab-selected");
+const tabAllCount = document.getElementById("tab-all-count");
+const tabSelectedCount = document.getElementById("tab-selected-count");
 const selectVisibleButton = document.getElementById("select-visible-button");
 const clearSelectionButton = document.getElementById("clear-selection-button");
 const filterSummary = document.getElementById("filter-summary");
+const selectedSummary = document.getElementById("selected-summary");
 const documentList = document.getElementById("document-list");
-const downloadPanel = document.getElementById("download-panel");
+
+// แถบปุ่มดาวน์โหลดด้านล่าง
+const downloadBar = document.getElementById("download-bar");
 const downloadButton = document.getElementById("download-button");
 const downloadButtonText = document.getElementById("download-button-text");
-const siteTitle = document.getElementById("site-title");
-const siteUrl = document.getElementById("site-url");
-const siteAdapter = document.getElementById("site-adapter");
-const appVersion = document.getElementById("app-version");
-
-// สถานะข้อมูลภายใน Popup (แยกข้อมูลเอกสารกับสถานะการเลือกเพื่อให้ค้นหา/กรองได้โดยรายการที่เลือกไม่หาย)
-const state = {
-  documents: [], // รายการเอกสารทั้งหมดที่สแกนได้ (ไม่ซ้ำ)
-  selectedIds: new Set(), // ชุดรหัสเอกสาร (id = normalized URL) ที่ผู้ใช้เลือกไว้
-  searchQuery: "", // คำค้นหาปัจจุบัน
-  viewMode: "all" // "all" = แสดงทั้งหมด | "selected" = แสดงเฉพาะที่เลือกแล้ว
-};
 
 const ALLOWED_PROTOCOLS = new Set(["http:", "https:", "file:"]);
 
-// แสดงหมายเลขเวอร์ชันจากไฟล์ manifest.json โดยอัตโนมัติ
+// สถานะข้อมูลภายใน Popup
+const state = {
+  documents: [], // รายการเอกสารทั้งหมดที่สแกนได้ (มี order เก็บลำดับเดิม)
+  selectedIds: new Set(), // รหัสเอกสารที่เลือกไว้ (ไม่หายเมื่อค้นหา/เปลี่ยนแท็บ)
+  searchQuery: "",
+  viewMode: "all", // "all" | "selected"
+  queue: {
+    status: "idle",
+    total: 0,
+    pending: 0,
+    downloading: 0,
+    completed: 0,
+    failed: 0,
+    cancelled: 0,
+    finishedCount: 0,
+    currentTitle: "",
+    failedItems: []
+  }
+};
+
+// สร้าง template ไอคอนเปิดลิงก์ภายนอกครั้งเดียวเพื่อนำมา clone (เร็วขึ้นเมื่อมี 500 รายการ)
+const openIconTemplate = document.createElement("span");
+openIconTemplate.innerHTML =
+  '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+  '<path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" />' +
+  '<polyline points="15 3 21 3 21 9" />' +
+  '<line x1="10" y1="14" x2="21" y2="3" />' +
+  "</svg>";
+
 function loadVersion() {
   if (typeof chrome !== "undefined" && chrome.runtime && chrome.runtime.getManifest) {
     appVersion.textContent = chrome.runtime.getManifest().version;
   }
 }
 
-// แสดงข้อความสถานะพร้อมโทนสีตามประเภท
 function showStatus(text, type = "info") {
+  if (!text) {
+    statusMessage.hidden = true;
+    return;
+  }
   statusMessage.textContent = text;
-  statusMessage.className = `status-message status-${type}`;
+  statusMessage.className = `status-banner status-${type}`;
   statusMessage.hidden = false;
 }
 
-// สลับสถานะกำลังสแกนของปุ่ม
 function setScanningState(isScanning) {
   scanButton.disabled = isScanning;
   scanButton.classList.toggle("is-scanning", isScanning);
-  scanButtonText.textContent = isScanning ? "กำลังสแกน..." : "สแกนหาเอกสาร";
+  scanButtonText.textContent = isScanning ? "กำลังสแกน..." : "สแกน";
 }
 
-// อัปเดตกล่องแสดงข้อมูลเว็บไซต์ปัจจุบัน
 function updateSiteInfo(title, url, adapterName) {
   siteTitle.textContent = title || "ไม่ทราบชื่อหน้าเว็บ";
   siteTitle.title = title || "";
@@ -67,12 +110,10 @@ function updateSiteInfo(title, url, adapterName) {
   }
 }
 
-// ตรวจสอบว่า URL เป็นหน้าพิเศษของเบราว์เซอร์ที่ห้ามสแกนหรือไม่
 function isRestrictedUrl(rawUrl) {
   if (!rawUrl) {
     return true;
   }
-
   const lower = rawUrl.toLowerCase();
   const restrictedPrefixes = [
     "chrome://",
@@ -84,11 +125,9 @@ function isRestrictedUrl(rawUrl) {
     "https://chrome.google.com/webstore",
     "https://chromewebstore.google.com"
   ];
-
   return restrictedPrefixes.some((prefix) => lower.startsWith(prefix));
 }
 
-// ตรวจสอบว่า URL มีโปรโตคอลที่ปลอดภัยสำหรับการเปิดลิงก์
 function isSafeDocumentUrl(rawUrl) {
   try {
     const parsed = new URL(rawUrl);
@@ -98,7 +137,15 @@ function isSafeDocumentUrl(rawUrl) {
   }
 }
 
-// ตรวจสอบว่าแท็บปัจจุบันเปิดไฟล์ PDF โดยตรงหรือไม่
+function isHttpUrl(rawUrl) {
+  try {
+    const parsed = new URL(rawUrl);
+    return parsed.protocol === "http:" || parsed.protocol === "https:";
+  } catch (_err) {
+    return false;
+  }
+}
+
 function isDirectPdfUrl(rawUrl) {
   try {
     const urlObj = new URL(rawUrl);
@@ -108,7 +155,6 @@ function isDirectPdfUrl(rawUrl) {
   }
 }
 
-// ดึงชื่อไฟล์จาก URL เพื่อใช้แสดงเป็นชื่อเอกสารกรณีเปิดไฟล์ PDF โดยตรง
 function getFilenameFromUrl(rawUrl) {
   try {
     const urlObj = new URL(rawUrl);
@@ -120,10 +166,10 @@ function getFilenameFromUrl(rawUrl) {
   }
 }
 
-// จัดโครงสร้างเอกสารให้เป็นมาตรฐานเดียวกันและป้องกันเอกสารซ้ำ
-// (รองรับฟิลด์สำหรับอนาคต เช่น หมวดหมู่ วันที่ประกาศ ตอนที่ประกาศ โดยไม่สร้างข้อมูลขึ้นมาเอง)
+// จัดโครงสร้างเอกสารมาตรฐาน ป้องกันซ้ำ และเก็บลำดับเดิม (order)
 function normalizeDocuments(rawDocs) {
   const uniqueMap = new Map();
+  let orderIndex = 0;
 
   rawDocs.forEach((raw) => {
     if (!raw || !raw.url || !isSafeDocumentUrl(raw.url)) {
@@ -142,6 +188,7 @@ function normalizeDocuments(rawDocs) {
 
     uniqueMap.set(id, {
       id,
+      order: orderIndex,
       title,
       url: id,
       fileType: raw.fileType || "PDF",
@@ -152,68 +199,80 @@ function normalizeDocuments(rawDocs) {
       publishedDate: raw.publishedDate ?? null,
       issue: raw.issue ?? null,
       metadata: raw.metadata && typeof raw.metadata === "object" ? raw.metadata : {},
-      // เก็บข้อความตัวพิมพ์เล็กไว้ล่วงหน้าเพื่อให้ค้นหา 500+ รายการได้รวดเร็ว
       searchText: title.toLowerCase()
     });
+    orderIndex += 1;
   });
 
   return Array.from(uniqueMap.values());
 }
 
-// กรองรายการเอกสารตามโหมดมุมมอง ("all" / "selected") และคำค้นหาปัจจุบัน
-function getFilteredDocuments() {
+// กรองตามแท็บและคำค้นหา (แสดงเฉพาะที่ตรงคำค้นหา) แล้วเรียงเอกสารที่เลือกไว้ขึ้นด้านบน
+// โดยรักษาลำดับเดิมภายในกลุ่มที่เลือกและกลุ่มที่ยังไม่ได้เลือก
+function getFilteredAndSortedDocuments() {
   const query = state.searchQuery.trim().toLowerCase();
 
-  return state.documents.filter((doc) => {
+  const filtered = state.documents.filter((doc) => {
     if (state.viewMode === "selected" && !state.selectedIds.has(doc.id)) {
       return false;
     }
-
     if (query && !doc.searchText.includes(query)) {
       return false;
     }
-
     return true;
   });
+
+  filtered.sort((a, b) => {
+    const aSelected = state.selectedIds.has(a.id) ? 0 : 1;
+    const bSelected = state.selectedIds.has(b.id) ? 0 : 1;
+    if (aSelected !== bSelected) {
+      return aSelected - bSelected;
+    }
+    return a.order - b.order;
+  });
+
+  return filtered;
 }
 
-// อัปเดตตัวเลขสรุป ปุ่มแท็บ และสถานะปุ่มคำสั่งทั้งหมด
-function updateCountersAndControls(filteredDocs) {
+// อัปเดตตัวนับ ปุ่มแท็บ และปุ่มดาวน์โหลดหลัก
+function updateCountersAndControls(visibleDocs) {
   const total = state.documents.length;
   const selectedTotal = state.selectedIds.size;
-  const visibleTotal = filteredDocs.length;
+  const visibleTotal = visibleDocs.length;
   const hasDocs = total > 0;
-
-  documentCount.textContent = `ทั้งหมด ${total} รายการ`;
-  selectedCount.textContent = `เลือกแล้ว ${selectedTotal} รายการ`;
+  const isQueueRunning = state.queue && state.queue.status === "running";
 
   controlsPanel.hidden = !hasDocs;
-  downloadPanel.hidden = !hasDocs;
+  downloadBar.hidden = !hasDocs;
 
-  tabAll.textContent = `ทั้งหมด (${total})`;
-  tabSelected.textContent = `ที่เลือกแล้ว (${selectedTotal})`;
+  tabAllCount.textContent = String(total);
+  tabSelectedCount.textContent = String(selectedTotal);
   tabAll.classList.toggle("is-active", state.viewMode === "all");
   tabSelected.classList.toggle("is-active", state.viewMode === "selected");
   tabAll.setAttribute("aria-selected", String(state.viewMode === "all"));
   tabSelected.setAttribute("aria-selected", String(state.viewMode === "selected"));
 
-  selectVisibleButton.textContent = `เลือกทั้งหมดที่ตรงค้นหา (${visibleTotal})`;
   selectVisibleButton.disabled = visibleTotal === 0;
   clearSelectionButton.disabled = selectedTotal === 0;
 
-  downloadButtonText.textContent = `ดาวน์โหลดเอกสารที่เลือก (${selectedTotal} ไฟล์)`;
-  downloadButton.disabled = selectedTotal === 0;
+  selectedSummary.textContent = `เลือกแล้ว ${selectedTotal} รายการ`;
 
   const isFiltered = state.searchQuery.trim().length > 0 || state.viewMode === "selected";
-  if (hasDocs && isFiltered) {
-    filterSummary.textContent = `กำลังแสดง ${visibleTotal} จาก ${total} รายการ`;
-    filterSummary.hidden = false;
+  if (isFiltered) {
+    filterSummary.textContent = `แสดง ${visibleTotal} จาก ${total} รายการ`;
   } else {
-    filterSummary.hidden = true;
+    filterSummary.textContent = `${total} รายการ`;
+  }
+
+  if (isQueueRunning) {
+    downloadButton.disabled = true;
+    downloadButtonText.textContent = "กำลังดาวน์โหลดคิวปัจจุบัน...";
+  } else {
+    downloadButton.disabled = selectedTotal === 0;
+    downloadButtonText.textContent = `ดาวน์โหลดที่เลือก (${selectedTotal} ไฟล์)`;
   }
 }
 
-// แสดงสถานะว่างพร้อมข้อความที่เหมาะสมกับสถานการณ์
 function renderEmptyState(title, hint) {
   documentList.classList.remove("has-items");
   documentList.replaceChildren();
@@ -225,7 +284,7 @@ function renderEmptyState(title, hint) {
   iconWrap.className = "empty-icon";
   iconWrap.setAttribute("aria-hidden", "true");
   iconWrap.innerHTML =
-    '<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">' +
+    '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">' +
     '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />' +
     '<path d="M14 2v6h6" />' +
     '<path d="M8 13h8" />' +
@@ -244,27 +303,27 @@ function renderEmptyState(title, hint) {
   documentList.appendChild(wrapper);
 }
 
-// วาดรายการเอกสารตามผลการค้นหาและตัวกรองปัจจุบัน (ใช้ DocumentFragment เพื่อรองรับ 500+ รายการ)
+// วาดรายการเอกสาร (ใช้ DocumentFragment เพื่อรองรับ 500+ รายการได้อย่างลื่นไหล)
 function renderCurrentView() {
-  const filteredDocs = getFilteredDocuments();
-  updateCountersAndControls(filteredDocs);
+  const visibleDocs = getFilteredAndSortedDocuments();
+  updateCountersAndControls(visibleDocs);
 
   if (state.documents.length === 0) {
     return;
   }
 
-  if (filteredDocs.length === 0) {
+  if (visibleDocs.length === 0) {
     if (state.viewMode === "selected" && state.selectedIds.size === 0) {
       renderEmptyState(
         "ยังไม่มีเอกสารที่เลือก",
-        "สลับกลับไปแท็บ \"ทั้งหมด\" แล้วติ๊กเลือกเอกสารที่ต้องการ"
+        "สลับไปแท็บ “ทั้งหมด” แล้วติ๊กเลือกเอกสารที่ต้องการ"
       );
       return;
     }
 
     renderEmptyState(
       "ไม่พบเอกสารที่ตรงกับคำค้นหา",
-      "ลองเปลี่ยนคำค้นหาหรือล้างช่องค้นหาเพื่อดูรายการทั้งหมด"
+      "ลองเปลี่ยนหรือล้างคำค้นหาเพื่อดูรายการทั้งหมด"
     );
     return;
   }
@@ -272,7 +331,7 @@ function renderCurrentView() {
   documentList.classList.add("has-items");
   const fragment = document.createDocumentFragment();
 
-  filteredDocs.forEach((doc, index) => {
+  visibleDocs.forEach((doc) => {
     const isSelected = state.selectedIds.has(doc.id);
 
     const row = document.createElement("div");
@@ -301,7 +360,7 @@ function renderCurrentView() {
 
     const titleEl = document.createElement("span");
     titleEl.className = "doc-title";
-    titleEl.textContent = `${index + 1}. ${doc.title}`;
+    titleEl.textContent = doc.title;
     titleEl.title = doc.title;
 
     const urlEl = document.createElement("span");
@@ -318,8 +377,9 @@ function renderCurrentView() {
     openLink.href = doc.url;
     openLink.target = "_blank";
     openLink.rel = "noopener noreferrer";
-    openLink.textContent = "เปิดดู";
-    openLink.title = `เปิดดูเอกสารต้นฉบับในแท็บใหม่\n${doc.url}`;
+    openLink.title = `เปิดดูเอกสารต้นฉบับในแท็บใหม่`;
+    openLink.setAttribute("aria-label", `เปิดดู ${doc.title} ในแท็บใหม่`);
+    openLink.appendChild(openIconTemplate.firstChild.cloneNode(true));
 
     row.append(label, openLink);
     fragment.appendChild(row);
@@ -328,7 +388,103 @@ function renderCurrentView() {
   documentList.replaceChildren(fragment);
 }
 
-// รีเซ็ตผลลัพธ์เมื่อเริ่มสแกนไม่สำเร็จหรือเปลี่ยนไปหน้าที่ไม่พบเอกสาร
+// อัปเดตการ์ดสถานะคิวดาวน์โหลดจาก Background Service Worker
+function renderQueueState(queueState) {
+  if (!queueState) {
+    return;
+  }
+
+  state.queue = queueState;
+  const { status, total, pending, downloading, completed, failed, cancelled, finishedCount, currentTitle, failedItems } = queueState;
+
+  if (status === "idle" || total === 0) {
+    queueCard.hidden = true;
+    updateCountersAndControls(getFilteredAndSortedDocuments());
+    return;
+  }
+
+  queueCard.hidden = false;
+  queueCard.classList.toggle("is-complete", status === "completed" && failed === 0);
+  queueCard.classList.toggle("is-cancelled", status === "cancelled");
+
+  const percent = total > 0 ? Math.min(100, Math.round((finishedCount / total) * 100)) : 0;
+  progressFill.style.width = `${percent}%`;
+  progressTrack.setAttribute("aria-valuenow", String(percent));
+  queueProgressText.textContent = `${finishedCount} / ${total}`;
+
+  queuePending.textContent = String(pending + downloading);
+  queueCompleted.textContent = String(completed);
+  queueFailed.textContent = String(failed);
+
+  if (status === "running") {
+    queueTitle.textContent = "กำลังดาวน์โหลดเอกสาร...";
+    if (currentTitle) {
+      queueCurrent.textContent = `ไฟล์ปัจจุบัน: ${currentTitle}`;
+      queueCurrent.hidden = false;
+    } else {
+      queueCurrent.textContent = "กำลังเตรียมไฟล์ถัดไป...";
+      queueCurrent.hidden = false;
+    }
+    cancelQueueButton.hidden = false;
+    retryFailedButton.hidden = true;
+    clearQueueButton.hidden = true;
+  } else if (status === "completed") {
+    if (failed === 0) {
+      queueTitle.textContent = `ดาวน์โหลดเสร็จสิ้น (${completed} ไฟล์)`;
+    } else {
+      queueTitle.textContent = `เสร็จสิ้น — สำเร็จ ${completed}, ล้มเหลว ${failed}`;
+    }
+    queueCurrent.hidden = true;
+    cancelQueueButton.hidden = true;
+    retryFailedButton.hidden = failed === 0;
+    clearQueueButton.hidden = false;
+  } else if (status === "cancelled") {
+    queueTitle.textContent = `ยกเลิกคิวแล้ว (สำเร็จ ${completed}, ยกเลิก ${cancelled})`;
+    queueCurrent.hidden = true;
+    cancelQueueButton.hidden = true;
+    retryFailedButton.hidden = failed === 0;
+    clearQueueButton.hidden = false;
+  }
+
+  const safeFailedItems = Array.isArray(failedItems) ? failedItems : [];
+  if (safeFailedItems.length > 0) {
+    queueFailedDetails.hidden = false;
+    queueFailedSummaryCount.textContent = String(safeFailedItems.length);
+    const listFragment = document.createDocumentFragment();
+    safeFailedItems.forEach((item) => {
+      const li = document.createElement("li");
+      li.textContent = `${item.title} — ${item.error}`;
+      listFragment.appendChild(li);
+    });
+    queueFailedList.replaceChildren(listFragment);
+  } else {
+    queueFailedDetails.hidden = true;
+    queueFailedDetails.open = false;
+    queueFailedList.replaceChildren();
+  }
+
+  updateCountersAndControls(getFilteredAndSortedDocuments());
+}
+
+// ติดต่อ Background Service Worker
+async function sendQueueMessage(payload) {
+  if (typeof chrome === "undefined" || !chrome.runtime || !chrome.runtime.sendMessage) {
+    return { ok: false, error: "ไม่สามารถติดต่อระบบดาวน์โหลดเบื้องหลังได้" };
+  }
+  try {
+    return await chrome.runtime.sendMessage(payload);
+  } catch (_err) {
+    return { ok: false, error: "ไม่สามารถติดต่อระบบดาวน์โหลดเบื้องหลังได้" };
+  }
+}
+
+async function syncQueueStateFromBackground() {
+  const response = await sendQueueMessage({ type: "GET_QUEUE_STATE" });
+  if (response && response.ok && response.state) {
+    renderQueueState(response.state);
+  }
+}
+
 function setEmptyScanResult(title, hint) {
   state.documents = [];
   state.selectedIds.clear();
@@ -339,13 +495,11 @@ function setEmptyScanResult(title, hint) {
   renderEmptyState(title, hint);
 }
 
-// ดึงแท็บที่กำลังเปิดใช้งานอยู่ปัจจุบัน
 async function getActiveTab() {
   const tabs = await chrome.tabs.query({ active: true, currentWindow: true });
   return tabs && tabs.length > 0 ? tabs[0] : null;
 }
 
-// โหลดข้อมูลเว็บไซต์ปัจจุบันทันทีที่เปิด Popup
 async function loadCurrentSitePreview() {
   try {
     if (typeof chrome === "undefined" || !chrome.tabs) {
@@ -365,12 +519,11 @@ async function loadCurrentSitePreview() {
   }
 }
 
-// แปลงข้อความผิดพลาดจากการสแกนให้เข้าใจง่ายสำหรับผู้เริ่มต้น
 function getFriendlyErrorMessage(err, tabUrl) {
   const message = String((err && err.message) || err || "");
 
   if (tabUrl && tabUrl.toLowerCase().startsWith("file://")) {
-    return "ไม่สามารถสแกนไฟล์ HTML ในเครื่องได้ กรุณาเปิดสิทธิ์ \"Allow access to file URLs\" (อนุญาตให้เข้าถึง URL ของไฟล์) ในหน้าตั้งค่าส่วนขยายของ Chrome ก่อน";
+    return "กรุณาเปิดสิทธิ์ “Allow access to file URLs” ในหน้าตั้งค่าส่วนขยายเพื่อสแกนไฟล์ HTML ในเครื่อง";
   }
 
   if (
@@ -378,39 +531,37 @@ function getFriendlyErrorMessage(err, tabUrl) {
     message.includes("extensions gallery") ||
     message.includes("chrome://")
   ) {
-    return "ไม่สามารถสแกนหน้านี้ได้ เนื่องจากเบราว์เซอร์จำกัดสิทธิ์การเข้าถึงหน้าดังกล่าว";
+    return "เบราว์เซอร์จำกัดสิทธิ์ไม่ให้สแกนหน้านี้";
   }
 
-  return "เกิดข้อผิดพลาดขณะสแกนหน้าเว็บไซต์นี้ กรุณาลองรีเฟรชหน้าเว็บแล้วสแกนใหม่อีกครั้ง";
+  return "เกิดข้อผิดพลาดขณะสแกน กรุณารีเฟรชหน้าเว็บแล้วลองอีกครั้ง";
 }
 
-// ทำงานเมื่อผู้ใช้กดปุ่ม "สแกนหาเอกสาร"
+// สแกนหน้าเว็บปัจจุบัน
 async function handleScanClick() {
   setScanningState(true);
-  showStatus("กำลังตรวจสอบหน้าเว็บไซต์และค้นหาลิงก์ PDF...", "info");
+  showStatus("กำลังสแกนหาลิงก์ PDF...", "info");
 
   try {
     const tab = await getActiveTab();
     if (!tab || !tab.id || !tab.url) {
       updateSiteInfo("ไม่พบแท็บที่สามารถสแกนได้", "", "");
-      setEmptyScanResult("ไม่พบหน้าเว็บไซต์", "กรุณาเปิดหน้าเว็บไซต์ที่ต้องการแล้วลองใหม่อีกครั้ง");
+      setEmptyScanResult("ไม่พบหน้าเว็บไซต์", "กรุณาเปิดหน้าเว็บไซต์ที่ต้องการแล้วลองใหม่");
       showStatus("ไม่สามารถระบุแท็บปัจจุบันได้", "error");
       return;
     }
 
     updateSiteInfo(tab.title || "หน้าเว็บปัจจุบัน", tab.url, "");
 
-    // กรณีที่ 1: หน้าพิเศษของ Chrome / Browser ที่ไม่อนุญาตให้สแกน
     if (isRestrictedUrl(tab.url)) {
       setEmptyScanResult(
         "ไม่สามารถสแกนหน้านี้ได้",
-        "เบราว์เซอร์ไม่อนุญาตให้ส่วนขยายอ่านข้อมูลจากหน้าตั้งค่าหรือ Chrome Web Store"
+        "เบราว์เซอร์ไม่อนุญาตให้ส่วนขยายอ่านหน้าตั้งค่าหรือ Chrome Web Store"
       );
-      showStatus("กรุณาเปิดเว็บไซต์ทั่วไปหรือหน้าเอกสาร PDF แล้วลองสแกนใหม่อีกครั้ง", "warning");
+      showStatus("กรุณาเปิดเว็บไซต์ทั่วไปหรือไฟล์ PDF แล้วลองอีกครั้ง", "warning");
       return;
     }
 
-    // กรณีที่ 2: แท็บปัจจุบันเปิดไฟล์ PDF โดยตรง (ไม่ต้องอ่านโครงสร้างภายใน PDF Viewer)
     if (isDirectPdfUrl(tab.url)) {
       const normalized = new URL(tab.url);
       normalized.hash = "";
@@ -428,13 +579,12 @@ async function handleScanClick() {
       state.viewMode = "all";
       searchInput.value = "";
 
-      updateSiteInfo(directDoc.title, normalized.href, "ไฟล์ PDF โดยตรง");
+      updateSiteInfo(directDoc.title, normalized.href, "PDF โดยตรง");
       renderCurrentView();
-      showStatus("ตรวจพบไฟล์ PDF ที่เปิดอยู่โดยตรงในแท็บปัจจุบัน (1 รายการ)", "success");
+      showStatus("พบไฟล์ PDF ที่เปิดอยู่โดยตรงในแท็บนี้", "success");
       return;
     }
 
-    // กรณีที่ 3: สแกนโครงสร้างหน้าเว็บไซต์ปัจจุบันด้วย Site Adapter + ตัวสแกน PDF
     const results = await chrome.scripting.executeScript({
       target: { tabId: tab.id },
       files: ["scanner/site-adapters.js", "scanner/page-scanner.js"]
@@ -442,8 +592,8 @@ async function handleScanClick() {
 
     const scanResult = results && results[0] ? results[0].result : null;
     if (!scanResult || !scanResult.ok) {
-      setEmptyScanResult("ไม่สามารถสแกนหน้านี้ได้", "ไม่พบผลลัพธ์จากการตรวจสอบหน้าเว็บไซต์");
-      showStatus("ไม่สามารถอ่านโครงสร้างของหน้าเว็บไซต์นี้ได้", "error");
+      setEmptyScanResult("ไม่สามารถสแกนหน้านี้ได้", "ไม่พบผลลัพธ์จากการตรวจสอบหน้าเว็บ");
+      showStatus("ไม่สามารถอ่านโครงสร้างของหน้าเว็บนี้ได้", "error");
       return;
     }
 
@@ -455,10 +605,9 @@ async function handleScanClick() {
     if (normalizedDocs.length === 0) {
       setEmptyScanResult(
         "ไม่พบไฟล์ PDF ในหน้านี้",
-        scanResult.emptyHint || "ลองตรวจสอบว่าเป็นหน้ารายการเอกสารที่มีลิงก์ไฟล์ PDF หรือไม่"
+        scanResult.emptyHint || "ตรวจสอบว่าเป็นหน้ารายการเอกสารที่มีลิงก์ PDF หรือไม่"
       );
-      const notice = scanResult.limitationNote || scanResult.emptyHint || "ไม่พบลิงก์ไฟล์ PDF ในหน้านี้";
-      showStatus(notice, "warning");
+      showStatus(scanResult.limitationNote || "ไม่พบลิงก์ไฟล์ PDF ในหน้านี้", "warning");
       return;
     }
 
@@ -470,24 +619,20 @@ async function handleScanClick() {
 
     renderCurrentView();
 
-    const baseMessage = `สแกนเสร็จสิ้น พบเอกสาร PDF ทั้งหมด ${normalizedDocs.length} รายการ (คัดลิงก์ซ้ำออกแล้ว)`;
     if (scanResult.limitationNote) {
-      showStatus(`${baseMessage} — ${scanResult.limitationNote}`, "warning");
+      showStatus(`พบ ${normalizedDocs.length} รายการ — ${scanResult.limitationNote}`, "warning");
     } else {
-      showStatus(baseMessage, "success");
+      showStatus(`พบเอกสาร PDF ${normalizedDocs.length} รายการ`, "success");
     }
   } catch (err) {
-    setEmptyScanResult(
-      "ไม่สามารถสแกนหน้านี้ได้",
-      "ตรวจสอบข้อจำกัดของหน้าเว็บหรือสิทธิ์การเข้าถึงไฟล์ในเครื่อง"
-    );
+    setEmptyScanResult("ไม่สามารถสแกนหน้านี้ได้", "ตรวจสอบสิทธิ์หรือข้อจำกัดของหน้าเว็บ");
     showStatus(getFriendlyErrorMessage(err, siteUrl.textContent), "error");
   } finally {
     setScanningState(false);
   }
 }
 
-// ใช้ Event Delegation เพื่อรับการคลิก Checkbox ในรายการจำนวนมากได้อย่างมีประสิทธิภาพ
+// เมื่อเลือก/ยกเลิกการเลือก ให้จัดลำดับใหม่ทันที (รายการที่เลือกอยู่ด้านบน)
 function handleDocumentListChange(event) {
   const target = event.target;
   if (!(target instanceof HTMLInputElement) || !target.classList.contains("doc-checkbox")) {
@@ -505,27 +650,14 @@ function handleDocumentListChange(event) {
     state.selectedIds.delete(docId);
   }
 
-  const row = target.closest(".doc-item");
-  if (row) {
-    row.classList.toggle("is-selected", target.checked);
-  }
-
-  // หากอยู่ในแท็บ "ที่เลือกแล้ว" และผู้ใช้ติ๊กออก ให้วาดรายการใหม่เพื่อนำรายการนั้นออกจากมุมมอง
-  if (state.viewMode === "selected" && !target.checked) {
-    renderCurrentView();
-    return;
-  }
-
-  updateCountersAndControls(getFilteredDocuments());
+  renderCurrentView();
 }
 
-// ค้นหาจากชื่อเอกสารแบบทันที
 function handleSearchInput(event) {
   state.searchQuery = event.target.value || "";
   renderCurrentView();
 }
 
-// สลับมุมมองระหว่าง "ทั้งหมด" กับ "ที่เลือกแล้ว"
 function handleViewTabClick(mode) {
   if (state.viewMode === mode) {
     return;
@@ -534,36 +666,118 @@ function handleViewTabClick(mode) {
   renderCurrentView();
 }
 
-// เลือกเอกสารทั้งหมดที่ตรงกับผลการค้นหาปัจจุบัน (โดยไม่ลบรายการที่เลือกไว้ก่อนหน้า)
+// เลือกเฉพาะเอกสารที่ตรงกับผลการค้นหาปัจจุบัน (ไม่ล้างรายการที่เลือกไว้เดิม)
 function handleSelectVisible() {
-  const filteredDocs = getFilteredDocuments();
-  filteredDocs.forEach((doc) => {
+  const visibleDocs = getFilteredAndSortedDocuments();
+  visibleDocs.forEach((doc) => {
     state.selectedIds.add(doc.id);
   });
   renderCurrentView();
 }
 
-// ยกเลิกการเลือกเอกสารทั้งหมด
 function handleClearSelection() {
   state.selectedIds.clear();
   renderCurrentView();
 }
 
-// ปุ่มดาวน์โหลดเอกสารที่เลือก (ขั้นตอนที่ 3 ยังไม่ดาวน์โหลดไฟล์จริง)
-function handleDownloadClick() {
-  const count = state.selectedIds.size;
-  if (count === 0) {
+// ส่งคำสั่งดาวน์โหลดเอกสารที่เลือกทั้งหมด (รวมถึงที่ซ่อนอยู่จากการค้นหา) ไปยัง Background Worker
+async function handleDownloadClick() {
+  if (state.queue && state.queue.status === "running") {
+    showStatus("มีคิวดาวน์โหลดกำลังทำงานอยู่ กรุณารอให้เสร็จหรือยกเลิกคิวก่อน", "warning");
     return;
   }
 
-  showStatus(
-    `เลือกเอกสารไว้ ${count} ไฟล์ — ระบบดาวน์โหลดไฟล์จริงจะถูกพัฒนาในขั้นตอนถัดไป`,
-    "info"
-  );
+  const selectedDocs = state.documents.filter((doc) => state.selectedIds.has(doc.id));
+  if (selectedDocs.length === 0) {
+    return;
+  }
+
+  const httpDocs = selectedDocs.filter((doc) => isHttpUrl(doc.url));
+  const skippedCount = selectedDocs.length - httpDocs.length;
+
+  if (httpDocs.length === 0) {
+    showStatus("รองรับการดาวน์โหลดเฉพาะลิงก์ HTTP และ HTTPS เท่านั้น", "warning");
+    return;
+  }
+
+  downloadButton.disabled = true;
+  downloadButtonText.textContent = "กำลังเริ่มคิวดาวน์โหลด...";
+
+  const response = await sendQueueMessage({
+    type: "START_DOWNLOAD",
+    items: httpDocs.map((doc) => ({
+      id: doc.id,
+      title: doc.title,
+      url: doc.url
+    }))
+  });
+
+  if (!response || !response.ok) {
+    showStatus(
+      (response && response.error) || "ไม่สามารถเริ่มคิวดาวน์โหลดได้",
+      "error"
+    );
+    if (response && response.state) {
+      renderQueueState(response.state);
+    } else {
+      updateCountersAndControls(getFilteredAndSortedDocuments());
+    }
+    return;
+  }
+
+  renderQueueState(response.state);
+
+  if (skippedCount > 0) {
+    showStatus(
+      `เริ่มดาวน์โหลด ${httpDocs.length} ไฟล์ (ข้าม ${skippedCount} ลิงก์ที่ไม่ใช่ HTTP/HTTPS) — บันทึกไว้ใน Downloads/Law Downloader`,
+      "info"
+    );
+  } else {
+    showStatus(
+      `เริ่มดาวน์โหลด ${httpDocs.length} ไฟล์ในเบื้องหลังแล้ว สามารถปิดหน้าต่างนี้ได้`,
+      "info"
+    );
+  }
+}
+
+async function handleCancelQueue() {
+  const response = await sendQueueMessage({ type: "CANCEL_DOWNLOAD" });
+  if (response && response.state) {
+    renderQueueState(response.state);
+    showStatus("ยกเลิกคิวดาวน์โหลดแล้ว (ไฟล์ที่สำเร็จแล้วไม่ถูกลบ)", "warning");
+  }
+}
+
+async function handleRetryFailed() {
+  const response = await sendQueueMessage({ type: "RETRY_FAILED" });
+  if (!response || !response.ok) {
+    showStatus((response && response.error) || "ไม่สามารถลองดาวน์โหลดซ้ำได้", "error");
+    return;
+  }
+  renderQueueState(response.state);
+  showStatus("กำลังลองดาวน์โหลดซ้ำเฉพาะไฟล์ที่ล้มเหลว...", "info");
+}
+
+async function handleClearQueueSummary() {
+  const response = await sendQueueMessage({ type: "CLEAR_QUEUE_SUMMARY" });
+  if (response && response.ok && response.state) {
+    renderQueueState(response.state);
+    showStatus("", "info");
+  }
+}
+
+// รับอัปเดตแบบเรียลไทม์จาก Background Service Worker
+if (typeof chrome !== "undefined" && chrome.runtime && chrome.runtime.onMessage) {
+  chrome.runtime.onMessage.addListener((message) => {
+    if (message && message.type === "QUEUE_UPDATED" && message.state) {
+      renderQueueState(message.state);
+    }
+  });
 }
 
 loadVersion();
 loadCurrentSitePreview();
+syncQueueStateFromBackground();
 
 scanButton.addEventListener("click", handleScanClick);
 documentList.addEventListener("change", handleDocumentListChange);
@@ -573,3 +787,6 @@ tabSelected.addEventListener("click", () => handleViewTabClick("selected"));
 selectVisibleButton.addEventListener("click", handleSelectVisible);
 clearSelectionButton.addEventListener("click", handleClearSelection);
 downloadButton.addEventListener("click", handleDownloadClick);
+cancelQueueButton.addEventListener("click", handleCancelQueue);
+retryFailedButton.addEventListener("click", handleRetryFailed);
+clearQueueButton.addEventListener("click", handleClearQueueSummary);

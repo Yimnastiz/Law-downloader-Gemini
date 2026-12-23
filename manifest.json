@@ -1,12 +1,17 @@
 {
   "manifest_version": 3,
   "name": "Law Downloader Gemini",
-  "version": "0.3.0",
-  "description": "ส่วนขยายช่วยค้นหาและดาวน์โหลดไฟล์เอกสารกฎหมายจากเว็บไซต์ต่าง ๆ เพื่อลดเวลาในการดาวน์โหลดทีละไฟล์",
+  "version": "0.4.0",
+  "description": "ส่วนขยายช่วยค้นหา คัดกรอง และดาวน์โหลดไฟล์เอกสารกฎหมาย PDF จากเว็บไซต์ต่าง ๆ",
   "permissions": [
     "activeTab",
-    "scripting"
+    "scripting",
+    "downloads",
+    "storage"
   ],
+  "background": {
+    "service_worker": "background/download-manager.js"
+  },
   "icons": {
     "16": "icons/icon16.png",
     "48": "icons/icon48.png",
